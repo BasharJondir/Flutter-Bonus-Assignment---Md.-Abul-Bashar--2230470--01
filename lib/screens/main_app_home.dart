@@ -18,8 +18,6 @@ class MainAppHome extends StatefulWidget {
 
 class _MainAppHomeState extends State<MainAppHome> {
   
-  final StudentManagementProvider studentManagementProvider = StudentManagementProvider();
-  
   void goToCounterPage() {
     Navigator.of(context).push(
       // -> Getting my navigation. stack
@@ -32,13 +30,13 @@ class _MainAppHomeState extends State<MainAppHome> {
   void goToStudentListPage() {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (context) => StudentListPage(studentManagementProvider: studentManagementProvider,)));
+    ).push(MaterialPageRoute(builder: (context) => StudentListPage()));
   }
 
   void goToStudentAddPage() {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (context) => AddStudentsPage(studentManagementProvider: studentManagementProvider,)));
+    ).push(MaterialPageRoute(builder: (context) => AddStudentsPage()));
   }
 
   @override

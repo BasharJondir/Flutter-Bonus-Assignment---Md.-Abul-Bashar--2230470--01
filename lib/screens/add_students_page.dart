@@ -1,11 +1,10 @@
 import 'package:aut_cse464_class_project/models/student_model.dart';
 import 'package:aut_cse464_class_project/provider/student_management_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class AddStudentsPage extends StatefulWidget {
-  
-  final StudentManagementProvider studentManagementProvider;
-  const AddStudentsPage({super.key, required this.studentManagementProvider});
+  const AddStudentsPage({super.key});
 
   @override
   State<AddStudentsPage> createState() => _AddStudentsPageState();
@@ -50,7 +49,8 @@ class _AddStudentsPageState extends State<AddStudentsPage> {
               cgpa: double.tryParse(cgpaController.text) ?? 0.0
               );
 
-              widget.studentManagementProvider.addStudent(student: studentModel);
+              final studentManagementProvider = Provider.of<StudentManagementProvider>(context,listen: false);
+              studentManagementProvider.addStudent(student: studentModel);
 
               nameController.clear();
               idController.clear();
