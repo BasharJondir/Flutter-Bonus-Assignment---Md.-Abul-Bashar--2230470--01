@@ -1,8 +1,6 @@
-import 'dart:ffi';
-
-import 'package:aut_cse464_class_project/provider/student_management_provider.dart';
 import 'package:aut_cse464_class_project/screens/add_students_page.dart';
 import 'package:aut_cse464_class_project/screens/counter_page.dart';
+import 'package:aut_cse464_class_project/screens/firebase_student_stream_page.dart';
 import 'package:aut_cse464_class_project/screens/student_list_page.dart';
 import 'package:aut_cse464_class_project/utils/constant.dart';
 import 'package:aut_cse464_class_project/widgets/custom_drawer.dart';
@@ -17,7 +15,6 @@ class MainAppHome extends StatefulWidget {
 }
 
 class _MainAppHomeState extends State<MainAppHome> {
-  
   void goToCounterPage() {
     Navigator.of(context).push(
       // -> Getting my navigation. stack
@@ -37,6 +34,12 @@ class _MainAppHomeState extends State<MainAppHome> {
     Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (context) => AddStudentsPage()));
+  }
+
+  void goToFirebaseStreamPage() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const FirebaseStudentStreamPage()),
+    );
   }
 
   @override
@@ -86,7 +89,7 @@ class _MainAppHomeState extends State<MainAppHome> {
                 ),
                 Text(
                   "This is a simple record keeping app of all the students in this cource",
-                  style: TextStyle(color: Colors.white.withOpacity(0.8)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
                 ),
 
                 Spacer(),
@@ -160,9 +163,23 @@ class _MainAppHomeState extends State<MainAppHome> {
               ),
             ],
           ),
+
+          SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: () {
+              goToFirebaseStreamPage();
+            },
+            style: ElevatedButton.styleFrom(
+              foregroundColor: Colors.white,
+              backgroundColor: Colors.pink,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text("Live Firebase Stream"),
+          ),
         ],
       ),
     );
-    ;
   }
 }

@@ -5,47 +5,107 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class StudentListPage extends StatefulWidget {
-
-  const StudentListPage({super.key });
+  const StudentListPage({super.key});
 
   @override
   State<StudentListPage> createState() => _StudentListPageState();
 }
 
 class _StudentListPageState extends State<StudentListPage> {
- 
-  late var studentManagementProvider;
+  late StudentManagementProvider studentManagementProvider;
 
   @override
   void initState() {
-    studentManagementProvider = Provider.of<StudentManagementProvider>(context, listen: false);
+    studentManagementProvider =
+        Provider.of<StudentManagementProvider>(context, listen: false);
     super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((value){
-
-    });
   }
 
-  @override
-  void didChangeDependencies() {
-    // TODO: implement didChangeDependencies
-    super.didChangeDependencies();
+  Future<void> addStudentInTheListAtTheTop() async {
+    final st = StudentModel(
+      id: 000000,
+      name: "TEST USER",
+      department: "IDK",
+      cgpa: 0.00,
+    );
+
+    try {
+      await studentManagementProvider.addStudent(student: st);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Added to Firebase in real time!")),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: $e")),
+      );
+    }
   }
 
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
+  Future<void> _showUpdateDialog(StudentModel student) async {
+    final nameCtrl = TextEditingController(text: student.name);
+    final idCtrl = TextEditingController(text: student.id.toString());
+    final deptCtrl = TextEditingController(text: student.department);
+    final cgpaCtrl = TextEditingController(text: student.cgpa.toString());
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Update Student"),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: idCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: "Student ID"),
+              ),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: "Name"),
+              ),
+              TextField(
+                controller: deptCtrl,
+                decoration: const InputDecoration(labelText: "Department"),
+              ),
+              TextField(
+                controller: cgpaCtrl,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: "CGPA"),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.pink,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              final updated = StudentModel(
+                docId: student.docId,
+                id: int.tryParse(idCtrl.text.trim()) ?? student.id,
+                name: nameCtrl.text.trim(),
+                department: deptCtrl.text.trim(),
+                cgpa: double.tryParse(cgpaCtrl.text.trim()) ?? student.cgpa,
+              );
+              await studentManagementProvider.updateStudent(student: updated);
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: const Text("Update"),
+          ),
+        ],
+      ),
+    );
   }
-
-
-  void addStudentInTheListAtTheTop(){
-
-    final st =StudentModel(id: 000000, name: "TEST USER", department: "IDK", cgpa: 0.00);
-    studentManagementProvider.addStudent(student: st);
-    setState(() {});
-  }
-
 
   @override
   Widget build(BuildContext context) {
@@ -53,25 +113,62 @@ class _StudentListPageState extends State<StudentListPage> {
       appBar: AppBar(
         backgroundColor: Colors.pink,
         foregroundColor: Colors.white,
-        title: Text("Student List"),
+        title: const Text("Student List"),
       ),
-
       floatingActionButton: FloatingActionButton(
         onPressed: addStudentInTheListAtTheTop,
         backgroundColor: Colors.pink,
-        child: Icon(Icons.add , color: Colors.white,),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
+      body: StreamBuilder<List<StudentModel>>(
+        stream: studentManagementProvider.studentsStream,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.pink),
+            );
+          }
 
-      body: Consumer<StudentManagementProvider>(
-        builder: (context,studentManagementProvider,_) {
+          if (snapshot.hasError) {
+            return Center(child: Text("Error: ${snapshot.error}"));
+          }
+
+          final students = snapshot.data ?? [];
+          if (students.isEmpty) {
+            return const Center(child: Text("No students in Firebase yet."));
+          }
+
           return ListView.builder(
-            padding: EdgeInsets.all(10),
-            itemCount: studentManagementProvider.studentList.length,
+            padding: const EdgeInsets.all(10),
+            itemCount: students.length,
             itemBuilder: (context, index) {
-              return StudentCard(student: studentManagementProvider.studentList[index]);
+              final student = students[index];
+              return Stack(
+                alignment: Alignment.centerRight,
+                children: [
+                  StudentCard(student: student),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.blue),
+                        onPressed: () => _showUpdateDialog(student),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: student.docId == null
+                            ? null
+                            : () => studentManagementProvider.deleteStudent(
+                                  docId: student.docId!,
+                                ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
             },
           );
-        }
+        },
       ),
     );
   }

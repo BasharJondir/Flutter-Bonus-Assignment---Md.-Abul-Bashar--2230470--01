@@ -37,7 +37,7 @@ class _CounterPageState extends State<CounterPage> {
         child: Icon(Icons.add, color: Colors.white),
       ),
 
-      body: Container(
+      body: SizedBox(
         width: double.infinity,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
